@@ -1,0 +1,128 @@
+#!/bin/sh
+
+SCREENSHOT_BIN="/fs/mp/usr/bin/screenshot"
+OUT_DIR="/fs/usb0/screenshots"
+POPUP="/tmp/popup.txt"
+
+FIRST_DELAY=8
+INTERVAL=10
+MAX_SHOTS=20
+
+mkdir -p "$OUT_DIR"
+
+# === MISE A JOUR RAPIDE DEV (copie puis supprime de la cle uniquement si succes) ===
+USB_DEV="/fs/usb0/SyncMyMod"
+POPUP="/tmp/popup.txt"
+MP_UPDATED=0
+RW_UPDATED=0
+
+remount_if_needed() {
+    if [ "$MP_UPDATED" = "0" ]; then
+        . /fs/rwdata/dev/remount_rw.sh
+        sleep 1
+        MP_UPDATED=1
+    fi
+}
+
+# 1. Socle QML + overlays Accueil / CalmScreen
+for f in SyncMoodConfig.qml SyncMoodI18n.qml DateWindow.qml ModeIcon.qml DigitalClock.qml AnalogQmlClock.qml AnalogPngClock.qml ClockView.qml HomeClockOverlay.qml CalmClockOverlay.qml; do
+    if [ -f "${USB_DEV}/${f}" ]; then
+        remount_if_needed
+        mkdir -p /fs/mp/fordhmi/qml/mods/syncmood
+        if cp -f "${USB_DEV}/${f}" "/fs/mp/fordhmi/qml/mods/syncmood/${f}"; then
+            chmod 644 "/fs/mp/fordhmi/qml/mods/syncmood/${f}"
+            rm -f "${USB_DEV}/${f}"
+        fi
+    fi
+done
+
+# 2. CalmScreen-mode.qml
+if [ -f "${USB_DEV}/CalmScreen-mode.qml" ]; then
+    remount_if_needed
+    if cp -f "${USB_DEV}/CalmScreen-mode.qml" /fs/mp/fordhmi/qml/rootstate/CalmScreen-mode.qml; then
+        chmod 644 /fs/mp/fordhmi/qml/rootstate/CalmScreen-mode.qml
+        rm -f "${USB_DEV}/CalmScreen-mode.qml"
+    fi
+fi
+
+# 3. SyncMoodSettings.qml
+if [ -f "${USB_DEV}/SyncMoodSettings.qml" ]; then
+    remount_if_needed
+    if cp -f "${USB_DEV}/SyncMoodSettings.qml" /fs/mp/fordhmi/qml/hmisettings/customsettings/SyncMoodSettings.qml; then
+        chmod 644 /fs/mp/fordhmi/qml/hmisettings/customsettings/SyncMoodSettings.qml
+        rm -f "${USB_DEV}/SyncMoodSettings.qml"
+    fi
+fi
+
+# 4. Script importer
+if [ -f "${USB_DEV}/syncmood_importer.sh" ]; then
+    remount_if_needed
+    if cp -f "${USB_DEV}/syncmood_importer.sh" /fs/mp/scripts/syncmood_importer.sh; then
+        chmod 755 /fs/mp/scripts/syncmood_importer.sh
+        rm -f "${USB_DEV}/syncmood_importer.sh"
+    fi
+fi
+
+# 5. Icone Custom Settings (Jour / Nuit, 5 etats)
+if [ -f "${USB_DEV}/syncmood_icon.png" ]; then
+    remount_if_needed
+    ICON_NIGHT_DIR="/fs/mp/fordhmi/qml/themes/ford-MY20/icons/night/40x40/mods"
+    ICON_DAY_DIR="/fs/mp/fordhmi/qml/themes/ford-MY20/icons/day/40x40/mods"
+    mkdir -p "$ICON_NIGHT_DIR" "$ICON_DAY_DIR"
+    DAY_SRC="${USB_DEV}/syncmood_icon.png"
+    HAS_DAY=0
+    if [ -f "${USB_DEV}/syncmood_icon_day.png" ]; then
+        DAY_SRC="${USB_DEV}/syncmood_icon_day.png"
+        HAS_DAY=1
+    fi
+    ICON_OK=1
+    for st in active activepressed inactive selected selectedpressed; do
+        cp -f "${USB_DEV}/syncmood_icon.png" "${ICON_NIGHT_DIR}/syncmood_icon_${st}.png" || ICON_OK=0
+        cp -f "$DAY_SRC" "${ICON_DAY_DIR}/syncmood_icon_${st}.png" || ICON_OK=0
+        chmod 644 "${ICON_NIGHT_DIR}/syncmood_icon_${st}.png" "${ICON_DAY_DIR}/syncmood_icon_${st}.png"
+    done
+    if [ "$ICON_OK" = "1" ]; then
+        rm -f "${USB_DEV}/syncmood_icon.png"
+        [ "$HAS_DAY" = "1" ] && rm -f "${USB_DEV}/syncmood_icon_day.png"
+    fi
+fi
+
+# 6. Traductions JSON (pas besoin de remount RW sur /fs/rwdata)
+for jf in "${USB_DEV}"/*.json; do
+    [ -f "$jf" ] || continue
+    mkdir -p /fs/rwdata/fmods/syncmood/lang
+    if cp -f "$jf" "/fs/rwdata/fmods/syncmood/lang/$(basename "$jf")"; then
+        chmod 644 "/fs/rwdata/fmods/syncmood/lang/$(basename "$jf")"
+        rm -f "$jf"
+        RW_UPDATED=1
+    fi
+done
+
+if [ "$MP_UPDATED" = "1" ] || [ "$RW_UPDATED" = "1" ]; then
+    sync
+    [ "$MP_UPDATED" = "1" ] && . /fs/rwdata/dev/remount_ro.sh
+    echo "Dev files updated & cleaned from USB! Reboot (Power+SeekRight)." > "$POPUP"
+    /fs/rwdata/dev/utserviceutility popup "$POPUP"
+    exit 0
+fi
+
+echo "SyncShot ON: tap OK, 1 shot / ${INTERVAL}s. Unplug USB to stop." > "$POPUP"
+/fs/rwdata/dev/utserviceutility popup "$POPUP"
+
+(
+    sleep "$FIRST_DELAY"
+    COUNT=0
+	
+    while [ -e /fs/usb0 ] && [ "$COUNT" -lt "$MAX_SHOTS" ]; do
+        COUNT=$((COUNT + 1))
+        TS=$(date +"%Y%m%d_%H%M%S")
+        OUT_FILE="${OUT_DIR}/sync3_${TS}_${COUNT}.bmp"
+
+        "$SCREENSHOT_BIN" -filename="$OUT_FILE" >/dev/null 2>&1
+        sync
+
+        sleep "$INTERVAL"
+    done
+) &
+
+exit 0
