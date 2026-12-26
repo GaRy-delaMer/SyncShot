@@ -1,0 +1,22 @@
+# Dossiers de compilation
+dist/*
+staging/
+
+# Fichiers temporaires ou locaux
+*.bak
+*.tmp
+*.log
+cleanup_backup/
+diag*.txt
+patch.log
+
+# Medias personnels & packs de montres tiers (a ne pas publier)
+clockPacks/
+!dist/ScreenShots.png
+Mod3/SyncMood/clockPacks/*
+!Mod3/SyncMood/clockPacks/INFO.txt
+Mod3/SyncMood/photos/*
+!Mod3/SyncMood/photos/photo.png
+!Mod3/SyncMood/photos/INFO.txt
+Mod3/SyncMood/videos/*
+!Mod3/SyncMood/videos/INFO.txt

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Ne jamais modifier les fichiers binaires
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.zip binary
+*.tar binary
+*.gz binary
