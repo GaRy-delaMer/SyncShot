@@ -1,0 +1,45 @@
+{
+    "id": "syncshot",
+    "modName": "SYNCSHOT",
+    "displayName": "SYNCSHOT",
+    "fancyName": "SyncShot",
+    "version": "1.1",
+    "author": "GaRy delaMer",
+    "iconBaseName": "syncshot_icon",
+    "zipName": "SyncShot_v{version}.zip",
+    "images": {
+      "footer": "Remove the USB drive to reboot SYNC 3",
+      "cards": [
+        {
+          "icon": "camera",
+          "title": "Native 800x480 BMP",
+          "subtitle": "Full screen: Nav, Video & UI"
+        },
+        {
+          "icon": "timer",
+          "title": "Timer & Burst Mode",
+          "subtitle": "Single delay or interval series"
+        },
+        {
+          "icon": "usb",
+          "title": "USB & Smart Storage",
+          "subtitle": "Auto USB + internal fallback"
+        }
+      ],
+      "completed": {
+        "badge": "INSTALLATION COMPLETED",
+        "title": "SyncShot v{version} is ready!",
+        "body": "After reboot, open Settings -> Custom Settings -> SyncShot to configure timer delays, burst series and USB storage."
+      },
+      "uninstalled": {
+        "badge": "MOD UNINSTALLED",
+        "title": "SyncShot v{version} removed cleanly",
+        "body": "All SyncShot QML files, icons and startup daemon hooks have been removed safely. Saved internal captures were preserved."
+      },
+      "aborted": {
+        "badge": "INSTALLATION ABORTED",
+        "title": "Operation was stopped safely",
+        "body": "Verify that FMods Tools is installed and all required SyncShot files are present on your USB drive, then try again."
+      }
+    }
+  }

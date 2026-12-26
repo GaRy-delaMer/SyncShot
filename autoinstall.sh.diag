@@ -90,9 +90,9 @@ fi
 # 6. Traductions JSON (pas besoin de remount RW sur /fs/rwdata)
 for jf in "${USB_DEV}"/*.json; do
     [ -f "$jf" ] || continue
-    mkdir -p /fs/rwdata/fmods/syncmood/lang
-    if cp -f "$jf" "/fs/rwdata/fmods/syncmood/lang/$(basename "$jf")"; then
-        chmod 644 "/fs/rwdata/fmods/syncmood/lang/$(basename "$jf")"
+    mkdir -p /fs/images/fmods_mods_data/syncmood/lang
+    if cp -f "$jf" "/fs/images/fmods_mods_data/syncmood/lang/$(basename "$jf")"; then
+        chmod 644 "/fs/images/fmods_mods_data/syncmood/lang/$(basename "$jf")"
         rm -f "$jf"
         RW_UPDATED=1
     fi
